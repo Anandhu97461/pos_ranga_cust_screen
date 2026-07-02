@@ -1,0 +1,41 @@
+name: pos_ranga_cust_screen
+description: "POS Customer Display Agent - A Windows desktop application that manages a fullscreen customer-facing WebView on a second monitor."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Window management
+  window_manager: ^0.4.3
+  screen_retriever: ^0.2.0
+
+  # WebView (WebView2 on Windows)
+  webview_windows: ^0.4.0
+
+  # HTTP server
+  shelf: ^1.4.2
+  shelf_router: ^1.1.4
+  shelf_cors_headers: ^0.1.5
+
+  # Logging
+  logger: ^2.5.0
+
+  # File paths
+  path_provider: ^2.1.5
+
+  # Windows registry for auto-start
+  win32_registry: ^1.1.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
