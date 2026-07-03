@@ -17,6 +17,7 @@ class WebViewControllerWrapper {
   final List<StreamSubscription> _subscriptions = [];
   bool _initialised = false;
   String? _currentUrl;
+  String? _currentToken;
 
   /// Whether the controller has been initialised.
   bool get isInitialised => _initialised;
@@ -40,6 +41,7 @@ class WebViewControllerWrapper {
       _subscriptions.add(_controller.loadingState.listen((state) {
         if (state == LoadingState.navigationCompleted) {
           _log.logInfo('WebView navigation completed');
+          _injectTokenIfPresent();
         }
       }));
 
@@ -56,11 +58,51 @@ class WebViewControllerWrapper {
   }
 
   /// Loads the given [url] in the WebView.
-  Future<void> loadUrl(String url) async {
+  Future<void> loadUrl(String url, {String? token}) async {
     _ensureInit();
-    await _controller.loadUrl(url);
-    _currentUrl = url;
-    _log.logInfo('WebView loading URL: $url');
+    _currentToken = token;
+
+    String finalUrl = url;
+    if (token != null && token.isNotEmpty) {
+      try {
+        final uri = Uri.parse(url);
+        final queryParams = Map<String, String>.from(uri.queryParameters);
+        queryParams['token'] = token;
+        finalUrl = uri.replace(queryParameters: queryParams).toString();
+      } catch (e) {
+        _log.logWarning('Failed to parse URL query parameters, using simple concatenation: $e');
+        final separator = url.contains('?') ? '&' : '?';
+        finalUrl = '$url${separator}token=${Uri.encodeComponent(token)}';
+      }
+    }
+
+    await _controller.loadUrl(finalUrl);
+    _currentUrl = finalUrl;
+    _log.logInfo('WebView loading URL: $finalUrl (has token: ${token != null && token.isNotEmpty})');
+  }
+
+  /// Inject the token into localStorage and sessionStorage on page load.
+  Future<void> _injectTokenIfPresent() async {
+    final token = _currentToken;
+    if (token != null && token.isNotEmpty) {
+      try {
+        _log.logInfo('Injecting bearer token into WebView local/session storage...');
+        final escapedToken = token.replaceAll("'", "\\'").replaceAll('"', '\\"');
+        await _controller.executeScript('''
+          try {
+            localStorage.setItem('token', '$escapedToken');
+            localStorage.setItem('authToken', '$escapedToken');
+            sessionStorage.setItem('token', '$escapedToken');
+            sessionStorage.setItem('authToken', '$escapedToken');
+            console.log('Token successfully injected');
+          } catch(e) {
+            console.error('Failed to inject token:', e);
+          }
+        ''');
+      } catch (e, st) {
+        _log.logError('Failed to inject token via JavaScript', e, st);
+      }
+    }
   }
 
   /// Reloads the current page.

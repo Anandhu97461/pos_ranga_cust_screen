@@ -4,6 +4,7 @@ import 'package:pos_ranga_cust_screen/app.dart';
 import 'package:pos_ranga_cust_screen/services/logging_service.dart';
 import 'package:pos_ranga_cust_screen/services/startup_service.dart';
 import 'package:pos_ranga_cust_screen/services/health_service.dart';
+import 'package:pos_ranga_cust_screen/services/system_tray_service.dart';
 import 'package:pos_ranga_cust_screen/api/api_service.dart';
 import 'package:pos_ranga_cust_screen/webview/webview_controller.dart';
 
@@ -34,12 +35,15 @@ void main() async {
   // ── 4. Initialise WebView controller ──
   await WebViewControllerWrapper.instance.init();
 
-  // ── 5. Start local HTTP API server (non-blocking) ──
+  // ── 5. Initialise System Tray ──
+  await SystemTrayService.instance.init();
+
+  // ── 6. Start local HTTP API server (non-blocking) ──
   await ApiService.instance.start();
 
-  // ── 6. Start periodic health checks ──
+  // ── 7. Start periodic health checks ──
   HealthService.instance.start();
 
-  // ── 7. Run the root widget (renders WebView when window is shown) ──
+  // ── 8. Run the root widget (renders WebView when window is shown) ──
   runApp(const App());
 }

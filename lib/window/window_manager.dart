@@ -28,12 +28,12 @@ class CustomerWindowManager {
   /// If the window is already open and the URL matches, it is simply focused.
   /// If the URL differs, the WebView navigates to the new URL.
   /// Throws [StateError] when no second monitor is available.
-  Future<void> open(String url) async {
+  Future<void> open(String url, {String? token}) async {
     if (_opened) {
       _log.logInfo('Customer window already open – bringing to front');
       await windowManager.focus();
       if (url != _currentUrl) {
-        await WebViewControllerWrapper.instance.loadUrl(url);
+        await WebViewControllerWrapper.instance.loadUrl(url, token: token);
         _currentUrl = url;
       }
       return;
@@ -55,7 +55,7 @@ class CustomerWindowManager {
     await windowManager.setFullScreen(true);
 
     // Load URL in the WebView
-    await WebViewControllerWrapper.instance.loadUrl(url);
+    await WebViewControllerWrapper.instance.loadUrl(url, token: token);
 
     // Show the window
     await windowManager.show();
@@ -91,12 +91,12 @@ class CustomerWindowManager {
   }
 
   /// Changes the WebView URL without recreating the window.
-  Future<void> changeUrl(String url) async {
+  Future<void> changeUrl(String url, {String? token}) async {
     if (!_opened) {
       _log.logWarning('changeUrl called but window is not open');
       return;
     }
-    await WebViewControllerWrapper.instance.loadUrl(url);
+    await WebViewControllerWrapper.instance.loadUrl(url, token: token);
     _currentUrl = url;
     _log.logInfo('Customer WebView URL changed to $url');
   }

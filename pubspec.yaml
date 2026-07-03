@@ -32,6 +32,9 @@ dependencies:
   # Windows registry for auto-start
   win32_registry: ^1.1.5
 
+  # System tray support
+  system_tray: ^2.0.3
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -39,3 +42,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/app_icon.ico

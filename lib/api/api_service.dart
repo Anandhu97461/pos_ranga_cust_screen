@@ -55,8 +55,16 @@ class ApiService {
         if (url == null || url.isEmpty) {
           return _jsonError(400, 'Missing or empty "url" field');
         }
-        _log.logInfo('POST /customer/open – url=$url');
-        await CustomerWindowManager.instance.open(url);
+        // Read token from payload or Authorization header
+        String? token = payload['token'] as String?;
+        if (token == null || token.isEmpty) {
+          final authHeader = request.headers['Authorization'] ?? request.headers['authorization'];
+          if (authHeader != null && authHeader.startsWith('Bearer ')) {
+            token = authHeader.substring(7);
+          }
+        }
+        _log.logInfo('POST /customer/open – url=$url (has token: ${token != null && token.isNotEmpty})');
+        await CustomerWindowManager.instance.open(url, token: token);
         return Response(201,
             body: jsonEncode({'message': 'Customer window opened'}),
             headers: _jsonHeaders);
@@ -108,8 +116,16 @@ class ApiService {
         if (url == null || url.isEmpty) {
           return _jsonError(400, 'Missing or empty "url" field');
         }
-        _log.logInfo('POST /customer/changeUrl – url=$url');
-        await CustomerWindowManager.instance.changeUrl(url);
+        // Read token from payload or Authorization header
+        String? token = payload['token'] as String?;
+        if (token == null || token.isEmpty) {
+          final authHeader = request.headers['Authorization'] ?? request.headers['authorization'];
+          if (authHeader != null && authHeader.startsWith('Bearer ')) {
+            token = authHeader.substring(7);
+          }
+        }
+        _log.logInfo('POST /customer/changeUrl – url=$url (has token: ${token != null && token.isNotEmpty})');
+        await CustomerWindowManager.instance.changeUrl(url, token: token);
         return _jsonOk({'message': 'URL changed'});
       } on FormatException catch (e) {
         return _jsonError(400, 'Invalid JSON: ${e.message}');
